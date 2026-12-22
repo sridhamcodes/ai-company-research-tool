@@ -14,14 +14,14 @@ with open("urls.txt")as f:
             urls.append(line)
 print("Loaded", len(urls), "URLs")
 
-def get_text(urls):
+def get_text(url):
     r = requests.get(url, headers=HEADERS)
     if r.status_code != 200:
         print("Skipping", url, "Status", r.status_code)
         return None
     r.encoding= "utf-8"
     soup= BeautifulSoup(r.text, "html.parser")
-    return soup.get_text(separator="", strip=True)[:4000]
+    return soup.get_text(separator=" ", strip=True)[:4000]
 
 def analyze(text):
     prompt = f"""Here is a text from a web page:
