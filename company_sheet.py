@@ -24,21 +24,25 @@ def get_text(url):
     return soup.get_text(separator=" ", strip=True)[:4000]
 
 def analyze(text):
-    prompt = f"""Here is a text from a web page:
+    prompt = f"""Here is text from a web page:
 {text}
 
-RETURN ONLY a JSON object with these keys:"company", "what_they_do", "customers", "industry".
-Each value is a short string.If a field doesn't apply,use an empty string. No explanation, no markdown."""
+RETURN ONLY a JSON object with these keys: "company", "what_they_do", "customers", "industry", "business_model", "key_products", "founded", "headquarters".
+Each value is a short string.
+Rules:
+- "founded" and "headquarters": use only what the text states. If missing, use an empty string.
+- "customers" and "business_model": briefly summarize from the text, even if not stated outright. For example, "subscribers (subscription streaming)" or "sells devices and services to consumers". Never answer with just "public" or "private".
+- "key_products": the main products or services in plain words, such as "video streaming".
+No explanation, no markdown."""
     for attempt in range(3):
         try:
             ai = client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt)
-            raw= ai.text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+            raw = ai.text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
             return json.loads(raw)
         except Exception as e:
             print("Attempt", attempt + 1, "failed", e)
             time.sleep(5)
     return None
-
 rows = []
 for url in urls:
     text = get_text(url)
@@ -52,7 +56,7 @@ for url in urls:
     time.sleep(2)
 
 with open ("company_sheet.csv", "w", newline="", encoding="utf-8-sig")as f:
-    writer= csv.DictWriter(f, fieldnames=["url", "company", "what_they_do", "customers", "industry"])
+    writer= csv.DictWriter(f, fieldnames=["url", "company", "what_they_do", "customers", "industry", "business_model", "key_products", "founded", "headquarters"])
     writer.writeheader()
     writer.writerows(rows)
 

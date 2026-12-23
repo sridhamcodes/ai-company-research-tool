@@ -1,6 +1,6 @@
 # AI Company Research Tool
 
-Give it a list of web pages and it turns each one into a row in a spreadsheet: company, what they do, who their customers are, and their industry. It scrapes the page text, sends it to an AI model (Google Gemini), and saves the structured answer as a CSV.
+Give it a list of web pages and it turns each one into a row in a spreadsheet: company, what they do, customers, industry, business model, key products, founded year and headquarters. It scrapes the page text, sends it to an AI model (Google Gemini), and saves the structured answer as a CSV.
 
 ## How it works
 
@@ -35,6 +35,7 @@ python company_sheet.py
 
 - Use it only on public pages, and check each site's robots.txt and terms first.
 - Sites that load their content with JavaScript may return very little text, so the script prints the text length for each page as a sanity check.
-- Only the first 4000 characters of each page are sent to the AI.
+- Only the first 8000 characters of each page are sent to the AI, to keep requests small. Facts that appear later on long pages can be missed.
+- Some fields can come back blank. The AI is told to use only what the page text says for facts like the founding year and headquarters, so if the page text doesn't include them, the field stays empty instead of guessed. Summary fields like business model are short summaries and can be thin, so spot-check a few rows before relying on them.
 - The free Gemini tier is rate-limited, and Google may use free-tier requests to improve its products, so don't send private data.
 - Model names change over time. If you get a "model not found" error, update the model name in the script.
