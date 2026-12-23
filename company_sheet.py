@@ -21,7 +21,7 @@ def get_text(url):
         return None
     r.encoding= "utf-8"
     soup= BeautifulSoup(r.text, "html.parser")
-    return soup.get_text(separator=" ", strip=True)[:4000]
+    return soup.get_text(separator=" ", strip=True)[:8000]
 
 def analyze(text):
     prompt = f"""Here is text from a web page:
